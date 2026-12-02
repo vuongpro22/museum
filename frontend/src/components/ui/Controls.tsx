@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Keyboard, Info, Volume2, VolumeX, Play, Pause, SkipForward, Music } from "lucide-react";
 import { useDetectGPU } from "@react-three/drei";
+import { useMusicState } from "../../contexts/MusicStateContext";
 
 interface ControlsProps {
   style?: React.CSSProperties;
@@ -13,6 +14,7 @@ interface MusicTrackResponse {
 
 const Controls: React.FC<ControlsProps> = ({ style }) => {
   const { isMobile } = useDetectGPU();
+  const { setIsMusicPlaying } = useMusicState();
   const fallbackSongs: { name: string; path: string }[] = [
     {
       name: "Music 1",
@@ -105,15 +107,23 @@ const Controls: React.FC<ControlsProps> = ({ style }) => {
       }
     };
 
+    const handlePlayState = () => {
+      setIsMusicPlaying(!audio.paused && !isMuted);
+    };
+    const handleEnded = () => {
+      playNextSong();
+    };
+
     audio.addEventListener('timeupdate', updateTime);
     audio.addEventListener('loadedmetadata', updateTime);
-    audio.addEventListener('ended', () => {
-      playNextSong();
-    });
+    audio.addEventListener('play', handlePlayState);
+    audio.addEventListener('pause', handlePlayState);
+    audio.addEventListener('ended', handleEnded);
 
     const playAudio = () => {
       if (audioRef.current) {
         audioRef.current.play().catch((error) => {
+          setIsMusicPlaying(false);
           console.error(
             "Error playing audio waiting for user interaction",
             error
@@ -138,11 +148,12 @@ const Controls: React.FC<ControlsProps> = ({ style }) => {
         audioRef.current.pause();
         audioRef.current.removeEventListener('timeupdate', updateTime);
         audioRef.current.removeEventListener('loadedmetadata', updateTime);
-        audioRef.current.removeEventListener('ended', () => {
-          playNextSong();
-        });
+        audioRef.current.removeEventListener('play', handlePlayState);
+        audioRef.current.removeEventListener('pause', handlePlayState);
+        audioRef.current.removeEventListener('ended', handleEnded);
         audioRef.current = null;
       }
+      setIsMusicPlaying(false);
       document.removeEventListener("click", handleUserInteraction);
       document.removeEventListener("keydown", handleUserInteraction);
     };
@@ -167,8 +178,10 @@ const Controls: React.FC<ControlsProps> = ({ style }) => {
 
   const toggleMute = () => {
     if (audioRef.current) {
-      audioRef.current.volume = isMuted ? 0.06 : 0;
-      setIsMuted(!isMuted);
+      const nextMuted = !isMuted;
+      audioRef.current.volume = nextMuted ? 0 : 0.06;
+      setIsMuted(nextMuted);
+      setIsMusicPlaying(!audioRef.current.paused && !nextMuted);
     }
   };
 

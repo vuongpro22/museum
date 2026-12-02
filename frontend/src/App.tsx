@@ -6,6 +6,8 @@ import { TourProvider } from "./contexts/TourContext";
 import { AnimationProvider } from "./contexts/AnimationContext";
 import { ImageProvider, useImages } from "./contexts/ImageContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { RoomMoodProvider } from "./contexts/RoomMoodContext";
+import { MusicStateProvider } from "./contexts/MusicStateContext";
 import { imageService } from "./services/imageService";
 import Scene from "./components/Scene";
 import UIElements from "./components/ui/UIElements";
@@ -34,16 +36,20 @@ function AppContent() {
   return (
     <div className="relative w-full h-screen">
       <AnimationProvider>
-        <TourProvider totalFrames={images.length}>
-          <SwipeableContainer>
-            <Scene images={images} />
-            <UIElements />
-            <AdminButton 
-              onShowImageManager={() => setShowImageManager(true)}
-              onShowLoginForm={() => setShowLoginForm(true)}
-            />
-          </SwipeableContainer>
-        </TourProvider>
+        <RoomMoodProvider>
+          <MusicStateProvider>
+            <TourProvider totalFrames={images.length}>
+              <SwipeableContainer>
+                <Scene images={images} />
+                <UIElements />
+                <AdminButton 
+                  onShowImageManager={() => setShowImageManager(true)}
+                  onShowLoginForm={() => setShowLoginForm(true)}
+                />
+              </SwipeableContainer>
+            </TourProvider>
+          </MusicStateProvider>
+        </RoomMoodProvider>
       </AnimationProvider>
       
       

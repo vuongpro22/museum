@@ -5,13 +5,12 @@ import Room from "./museum/Room";
 import { calculateFramePositions } from "../utils/framePositioning";
 import { defaultRoomDimensions } from "../config/roomConfig";
 import { ImageMetadata } from "../types/museum";
-import { BakeShadows } from "@react-three/drei";
+import { BakeShadows, Sparkles } from "@react-three/drei";
 import { ZoomProvider } from "../contexts/ZoomContext";
 import { CameraManager } from "./museum/CameraManager";
 import SpotlightGroup from "./museum/SpotlightGroup";
 import { useTour } from "../contexts/TourContext";
-import CeilingLight from "./museum/CeilingLight";
-import Light from "./museum/light";
+import { useRoomMood } from "../contexts/RoomMoodContext";
 
 interface MuseumProps {
   images: ImageMetadata[];
@@ -20,6 +19,7 @@ interface MuseumProps {
 const Museum: React.FC<MuseumProps> = ({ images }) => {
   const { currentFrameIndex, setCurrentFrameIndex, startTour, quitTour } =
     useTour();
+  const { mood } = useRoomMood();
   const frameRefs = useRef<(THREE.Mesh | null)[]>([]);
 
   React.useEffect(() => {
@@ -82,8 +82,20 @@ const Museum: React.FC<MuseumProps> = ({ images }) => {
           return null;
         })}
 
-        <ambientLight intensity={0.3} />
+        <ambientLight color={mood.ambientColor} intensity={mood.ambientIntensity} />
         <directionalLight intensity={2.5} position={[0, -100, 5]} />
+
+        {/* Hạt bụi sáng lơ lửng tạo chiều sâu không khí */}
+        <Sparkles
+          count={55}
+          scale={[6.2, 3.1, 13.5]}
+          position={[0, 2.1, 7.2]}
+          size={1.6}
+          speed={0.2}
+          opacity={0.42}
+          color={mood.sparkleColor}
+          noise={0.45}
+        />
 
         <SpotlightGroup roomHeight={defaultRoomDimensions.height} />
 
